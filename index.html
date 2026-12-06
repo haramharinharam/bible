@@ -99,6 +99,13 @@ svg{display:block}
 .hlb.on{border-color:#111}
 .gleg{display:flex;flex-wrap:wrap;gap:10px;margin:2px 2px 4px;font-size:12px;font-weight:700}.gleg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:4px;vertical-align:-1px}
 .g4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.g4>div{background:#fff;border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.45}.g4 small{display:block;font-size:11px;font-weight:900;margin-bottom:2px}
+.mchips{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px}.mchip{flex:none;height:36px;padding:0 14px;border-radius:18px;background:#F2F2F5;font-weight:700;font-size:13.5px}.mchip.on{background:#111;color:#fff}.mchip.add{background:#E6EFEB;color:#2F5D50}
+.lnk{background:none;color:#62626A;font-size:13px;font-weight:700;text-decoration:underline;padding:4px 0}
+.tin{width:100%;height:46px;border-radius:14px;border:0;background:#F2F2F5;padding:0 14px;font:500 16px 'Noto Sans KR';margin-bottom:4px}
+.tile.off{opacity:.25}.kol{font-family:'Noto Sans KR';font-size:calc(15px * var(--fs,1));color:#45454C;margin-top:6px;line-height:1.65}
+.lab{display:flex;align-items:center}
+#sh{position:relative}.shx{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:17px;background:#F2F2F5;font-size:15px;font-weight:700;color:#62626A}
+@keyframes inl{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}@keyframes inr{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}#app.sl{animation:inl .22s ease}#app.sr{animation:inr .22s ease}
 </style>
 </head>
 <body>
@@ -116,7 +123,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const ACC='#2F5D50';
 const IC={mission:'<path d="M5 12l4 4 10-10"/>',overview:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',en:'<path d="M5 5h10a4 4 0 0 1 4 4v10H9a4 4 0 0 1-4-4z"/><path d="M9 10h6M9 14h4"/>',ko:'<path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h3"/>',fav:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',back:'<path d="M15 5l-7 7 7 7"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'};
 const svg=(k,c='currentColor',s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
-const TABS=[['mission','미션'],['en','English'],['ko','한글'],['overview','한눈에'],['fav','즐겨찾기']];
+const TABS=[['ko','한글'],['en','English'],['overview','한눈에'],['mission','미션'],['fav','즐겨찾기']];
 const SEAS=['시즌 1 · 예수님의 이야기','시즌 2 · 시작과 약속의 땅','시즌 3 · 왕들과 노래','시즌 4 · 예언자의 목소리'];
 const CATS=[['율법서','#2F5D50',0,5],['역사서','#9A5A1C',5,17],['시가서','#6B4FA0',17,22],['대선지서','#1F5FA8',22,27],['소선지서','#3D7DBF',27,39],['복음서','#B23A48',39,43],['역사서','#9A5A1C',43,44],['바울서신','#2F5D50',44,57],['일반서신','#6B4FA0',57,65],['예언서','#1F5FA8',65,66]];
 const CATS_EN=['Law','History','Poetry','Major Prophets','Minor Prophets','Gospels','History','Paul’s Letters','General Letters','Prophecy'];
@@ -129,8 +136,6 @@ const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Strin
 const today=()=>dk(new Date());
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('on'),1800)}
 let D;async function book(i){return D.b[i]}
-const nextDay=()=>{for(let i=0;i<P.length;i++)if(!S.done[i])return i;return P.length};
-function streak(){const ds=new Set(Object.values(S.done));let d=new Date(),n=0;if(!ds.has(dk(d)))d.setDate(d.getDate()-1);while(ds.has(dk(d))){n++;d.setDate(d.getDate()-1)}return n}
 function refStr(segs,lang){return segs.map(([b,c1,v1,c2,v2])=>{const n=lang=='en'?BK[b][1]:BK[b][2];return c1==c2?`${n} ${c1}:${v1}–${v2}`:`${n} ${c1}:${v1}–${c2}:${v2}`}).join(', ')}
 
 const H0=0xAC00,isH=c=>c&&c.charCodeAt(0)>=H0&&c.charCodeAt(0)<H0+11172,jong=c=>(c.charCodeAt(0)-H0)%28;
@@ -184,45 +189,117 @@ function modern(t){if(!t)return t;
 const ko=k=>S.easy2===false?k:modern(k);
 const kfmt=k=>esc(ko(k));
 /* ---------- 상태 ---------- */
-let tab='mission',view={};
+let tab='ko',view={};
 function go(t,v={}){tab=t;view=v;draw();window.scrollTo(0,0)}
 function drawNav(){$('#nav').innerHTML=TABS.map(([k,t])=>`<button class="${k==tab?'on':''}" data-t="${k}">${svg(k)}<span>${t}</span></button>`).join('');document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t))}
 function setFs(){document.documentElement.style.setProperty('--fs',S.fs||1)}
 function bindFs(){document.querySelectorAll('.fsb').forEach(b=>b.onclick=()=>{S.fs=Math.min(1.6,Math.max(.8,Math.round(((S.fs||1)+0.1*b.dataset.d)*10)/10));save();setFs();toast('글자 크기 '+Math.round(S.fs*100)+'%')})}
-async function draw(){drawNav();setFs();
-  if(tab=='mission')view.read!=null?await mReader():mHome();
+async function draw(){SW=null;drawNav();setFs();
+  if(tab=='mission')view.setup?mSetup():view.read!=null?await mReader():mHome();
   else if(tab=='overview')ov();
   else if(tab=='fav')favs();
   else await bible(tab);
   bindFs();
 }
 
-/* ---------- 미션 ---------- */
+/* ---------- 미션 (직접 만드는 미션) ---------- */
+const LANGN={en:'영어',ko:'한글',both:'영한'};
+const PERIODS=[[30,'30일'],[90,'90일'],[183,'6개월'],[365,'1년'],[730,'2년'],[1096,'3년'],[1461,'4년']];
+const ALLB=[...Array(66).keys()];
+function dates(){return new Set([...Object.values(S.done||{}),...(S.log||[])])}
+function streak(){const ds=dates();let d=new Date(),n=0;if(!ds.has(dk(d)))d.setDate(d.getDate()-1);while(ds.has(dk(d))){n++;d.setDate(d.getDate()-1)}return n}
+const rvK=(b,c)=>b+':'+c;
+function rvHas(b,c,v){const a=S.rv[rvK(b,c)];return !!a&&a.includes(v)}
+function eachV(segs,fn){for(const [b,c1,v1,c2,v2] of segs){const B=D.b[b];for(let c=c1;c<=c2;c++)for(const r of (B.c[c-1]||[])){const v=r[0];if((c==c1&&v<v1)||(c==c2&&v>v2))continue;fn(b,c,v,r)}}}
+function markSegs(segs,on){eachV(segs,(b,c,v)=>{const k=rvK(b,c),a=S.rv[k]||(S.rv[k]=[]);const i=a.indexOf(v);if(on&&i<0)a.push(v);if(!on&&i>=0)a.splice(i,1);if(!a.length)delete S.rv[k]})}
+function segDone(segs){let ok=true;eachV(segs,(b,c,v)=>{if(ok&&!rvHas(b,c,v))ok=false});return ok}
+function vw(r){return r[1]?r[1].split(/\s+/).length:Math.round((r[2]||'').length/3.2)}
+function seqOf(books){const out=[];for(const b of books){const B=D.b[b];B.c.forEach((L,ci)=>L.forEach((r,i)=>{const e=r[1]||'';out.push([b,ci+1,r[0],vw(r),i==L.length-1?2:(/[.!?”’"]\s*$/.test(e)?1:0)])}))}return out}
+function split(seq,N){N=Math.max(1,Math.min(N,seq.length));const days=[];let i=0,R=seq.reduce((s,x)=>s+x[3],0);
+  for(let d=0;d<N;d++){const r=N-d,t=R/r;let j;
+    if(r==1)j=seq.length;else{let w=0,best=null;for(let k=i;k<seq.length;k++){w+=seq[k][3];if(w>1.7*t&&k>i)break;if(seq.length-k-1<r-1)break;const sc=Math.abs(w-t)/t+[0.5,0.12,0][seq[k][4]];if(!best||sc<best[0])best=[sc,k]}j=(best?best[1]:i)+1}
+    const ch=seq.slice(i,j),segs=[];let w=0;for(const x of ch){w+=x[3];const l=segs[segs.length-1];if(l&&l[0]==x[0]){l[3]=x[1];l[4]=x[2]}else segs.push([x[0],x[1],x[2],x[1],x[2]])}
+    days.push({segs,w});R-=w;i=j;if(i>=seq.length)break}
+  return days}
+const PC={};
+function planOf(m){const sig=m.books.join(',')+'|'+m.order+'|'+m.days;if(PC[m.id]&&PC[m.id].sig==sig)return PC[m.id].p;
+  const bs=[...m.books].sort((a,b)=>a-b);let p;
+  if(m.order=='mix'&&bs.some(b=>b<39)&&bs.some(b=>b>=39)){const A=split(seqOf(bs.filter(b=>b<39)),m.days),B=split(seqOf(bs.filter(b=>b>=39)),m.days);p=[];for(let d=0;d<Math.max(A.length,B.length);d++){const a=A[d]||{segs:[],w:0},b=B[d]||{segs:[],w:0};p.push({segs:[...a.segs,...b.segs],w:a.w+b.w})}}
+  else p=split(seqOf(bs),m.days);
+  PC[m.id]={sig,p};return p}
+function mins(m,w){const e=w/60,k=w/150;return Math.max(2,Math.round(m.lang=='en'?e:m.lang=='ko'?k:e+k))}
+const curM=()=>S.ms.find(m=>m.id==S.am)||S.ms[0]||null;
+function nextOf(m){const p=planOf(m);for(let i=0;i<p.length;i++)if(!segDone(p[i].segs))return i;return p.length}
+function doneCount(m){return planOf(m).filter(d=>segDone(d.segs)).length}
+function migrate(){
+  S.rv=S.rv||{};S.log=S.log||[];S.mh=S.mh||[];
+  if(!S.ms){S.ms=[];S.am=null;save()}
+  if(!S.mv2){S.ms=S.ms.filter(m=>!(m.id=='m1'&&!S.mh.some(h=>h.id=='m1')));if(!S.ms.some(m=>m.id==S.am))S.am=S.ms[0]?.id||null;S.mv2=1;save()}
+}
 function mHome(){
-  const i=nextDay(),n=Object.keys(S.done).length,pct=n/P.length*100,d=new Date();
-  const wd=['일','월','화','수','목','금','토'];
-  if(i>=P.length){app.innerHTML=`<h1>4년 1독 완주</h1><div class="card">성경 전체를 영어로 다 읽었어요.</div>`;return}
-  const [si,words,segs]=P[i],doneToday=Object.values(S.done).includes(today());
-  const mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));const ds=new Set(Object.values(S.done));
+  if(!curM()){const d0=new Date();app.innerHTML=`<div class="sm">${d0.getMonth()+1}월 ${d0.getDate()}일 ${'일월화수목금토'[d0.getDay()]}요일</div><h1>미션</h1>
+   <div class="hero"><div style="font-size:24px;font-weight:900;line-height:1.4">아직 미션이 없어요</div><div style="margin-top:8px;color:#D3E6DE;line-height:1.6">언어·읽을 범위·기간을 골라<br>나만의 성경 읽기 미션을 만들어 보세요.</div><button class="wbtn" id="newm">＋ 새 미션 만들기</button></div>
+   <div class="row" style="margin:26px 2px 12px"><b style="font-size:17px">연속 기록</b><span class="sm" style="font-weight:700">${streak()}일 연속</span></div>`;
+   $('#newm').onclick=()=>go('mission',{setup:1});return}
+  const m=curM(),p=planOf(m),i=nextOf(m),n=doneCount(m),pct=n/p.length*100,d=new Date();
+  const ds=dates(),doneToday=ds.has(today());
+  const mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));
   let wk='';for(let k=0;k<7;k++){const x=new Date(mon);x.setDate(mon.getDate()+k);const on=ds.has(dk(x));wk+=`<div><span class="${on?'on':''}">${on?'✓':''}</span>${'월화수목금토일'[k]}</div>`}
-  const left=P.length-n,fin=new Date();fin.setDate(fin.getDate()+left);
-  const lf=S.favs[S.favs.length-1];
-  app.innerHTML=`<div class="sm">${d.getMonth()+1}월 ${d.getDate()}일 ${wd[d.getDay()]}요일</div><h1>오늘의 미션</h1>
-  <div class="hero"><div class="t"><span>Day ${i+1}</span></div>
-   <div style="font-size:${refStr(segs,'ko').length>18?22:28}px;font-weight:900;margin-top:16px;letter-spacing:-.5px">${refStr(segs,'ko')}</div>
-   <div class="lora" style="font-style:italic;font-size:16px;color:#D3E6DE;margin-top:2px">${refStr(segs,'en')}</div>
-   <div style="display:flex;gap:8px;margin-top:16px"><span class="pill">약 ${Math.max(4,Math.round(words/60))}분</span><span class="pill">${words}단어</span>${doneToday?'<span class="pill">오늘 완료 ✓</span>':''}</div>
-   <button class="wbtn" id="start">${doneToday?'하나 더 읽기':'읽기 시작'}</button></div>
+  const chips=S.ms.map(x=>`<button class="mchip ${x.id==m.id?'on':''}" data-m="${x.id}">${esc(x.name)}</button>`).join('')+`<button class="mchip add" id="newm">＋ 새 미션</button>`;
+  let hero;
+  if(i>=p.length)hero=`<div class="hero"><div style="font-size:26px;font-weight:900">완주했어요 🎉</div><div style="margin-top:8px;color:#D3E6DE">${esc(m.name)} · ${p.length}일 미션을 모두 읽었어요.</div></div>`;
+  else{const dd=p[i],rk=refStr(dd.segs,'ko');hero=`<div class="hero"><div class="t"><span>Day ${i+1} / ${p.length}</span><span>${LANGN[m.lang]}</span></div>
+   <div style="font-size:${rk.length>18?22:28}px;font-weight:900;margin-top:16px;letter-spacing:-.5px">${rk}</div>
+   ${m.lang!='ko'?`<div class="lora" style="font-style:italic;font-size:16px;color:#D3E6DE;margin-top:2px">${refStr(dd.segs,'en')}</div>`:''}
+   <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><span class="pill">약 ${mins(m,dd.w)}분</span>${doneToday?'<span class="pill">오늘 완료 ✓</span>':''}</div>
+   <button class="wbtn" id="start">${doneToday?'하나 더 읽기':'읽기 시작'}</button></div>`}
+  const lf=S.favs[S.favs.length-1],hasU=S.mh.some(h=>h.id==m.id);
+  app.innerHTML=`<div class="sm">${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일</div><h1>오늘의 미션</h1>
+  <div class="mchips">${chips}</div>${hero}
   <div class="row" style="margin:26px 2px 12px"><b style="font-size:17px">이번 주</b><span class="sm" style="font-weight:700">${streak()}일 연속</span></div>
   <div class="wk">${wk}</div>
-  <div class="card"><div class="row"><b>4년 1독</b><b style="font-size:22px;color:${ACC}">${pct.toFixed(1)}%</b></div>
+  <div class="card"><div class="row"><b>${esc(m.name)}</b><b style="font-size:22px;color:${ACC}">${pct.toFixed(1)}%</b></div>
    <div class="bar"><i style="width:${Math.max(pct,.5)}%"></i></div>
-   <div class="row sm" style="font-size:12.5px"><span>${n} / ${P.length}일</span></div>
-   ${n?`<button id="undo" class="sm" style="background:none;padding:8px 0 0;text-decoration:underline">마지막 완료 취소</button>`:''}</div>
+   <div class="row sm" style="font-size:12.5px"><span>${n} / ${p.length}일 · ${LANGN[m.lang]} · ${m.books.length==66?'성경 전체':m.books.length+'권'}</span></div>
+   <div style="display:flex;gap:14px;margin-top:8px">${hasU?`<button id="undo" class="lnk">마지막 완료 취소</button>`:''}<button id="edm" class="lnk">미션 수정</button><button id="delm" class="lnk" style="color:#B23A48">미션 삭제</button></div></div>
   ${lf?`<div class="card"><div class="sm" style="font-weight:700;font-size:12px">최근 저장한 한 절 · ${esc(lf.ref)}</div><div class="lora" style="font-size:17px;line-height:1.5;margin-top:8px">${esc(lf.en)}</div></div>`:''}`;
-  $('#start').onclick=()=>go('mission',{read:i});
-  if($('#undo'))$('#undo').onclick=()=>{let m=-1;for(const k in S.done)m=Math.max(m,+k);delete S.done[m];save();toast('완료를 취소했어요');draw()};
+  if($('#start'))$('#start').onclick=()=>go('mission',{read:i});
+  app.querySelectorAll('.mchip[data-m]').forEach(x=>x.onclick=()=>{S.am=x.dataset.m;save();draw()});
+  $('#newm').onclick=()=>go('mission',{setup:1});
+  $('#edm').onclick=()=>go('mission',{setup:1,edit:m.id});
+  if($('#delm'))$('#delm').onclick=function(){if(!this.dataset.arm){this.dataset.arm=1;this.textContent='한 번 더 누르면 삭제돼요 (읽은 기록은 남아요)';return}S.ms=S.ms.filter(x=>x.id!=m.id);S.mh=S.mh.filter(x=>x.id!=m.id);delete PC[m.id];S.am=S.ms[0]?.id||null;save();toast('미션을 삭제했어요');draw()};
+  if($('#undo'))$('#undo').onclick=()=>{let k=-1;S.mh.forEach((h,j)=>{if(h.id==m.id)k=j});if(k<0)return;const h=S.mh.splice(k,1)[0];markSegs(h.segs,false);if(!S.mh.some(x=>x.date==h.date)){S.log=S.log.filter(x=>x!=h.date)}save();toast('완료를 취소했어요');draw()};
 }
+function mSetup(){
+  if(!view.f){const e=view.edit&&S.ms.find(x=>x.id==view.edit);view.f=e?{...e,books:e.books.slice(),scope:e.books.length==66?'all':(e.books.every(b=>b<39)&&e.books.length==39?'ot':(e.books.every(b=>b>=39)&&e.books.length==27?'nt':'custom'))}:{name:'',lang:'en',books:ALLB.slice(),order:'canon',days:365,scope:'all'}}
+  const f=view.f;
+  const seg=(k,opts)=>`<div class="seg">${opts.map(([v,t])=>`<button class="${f[k]==v?'on':''}" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
+  const tmp={...f,id:'_tmp'};delete PC._tmp;const p=f.books.length?planOf(tmp):[];const avg=p.length?p.reduce((s,d)=>s+d.w,0)/p.length:0;
+  const chs=f.books.reduce((s,b)=>s+BK[b][4],0);
+  const grid=f.scope=='custom'?CATS.map(([nm,col,a,b])=>`<div class="lab" style="margin-top:12px"><span class="dot" style="background:${col}"></span>${a<39?'구약':'신약'} · ${nm}<button class="lnk" style="margin-left:auto" data-cat="${a},${b}">모두</button></div><div class="shelf">${BK.slice(a,b).map((x,k)=>`<button class="tile ${f.books.includes(a+k)?'':'off'}" data-bk="${a+k}" style="background:${col};flex:${Math.sqrt(x[4]).toFixed(2)} 1 0">${x[3]}<small>${x[4]}</small></button>`).join('')}</div>`).join(''):'';
+  const mix=f.books.some(b=>b<39)&&f.books.some(b=>b>=39);
+  app.innerHTML=`<div class="top"><button class="back" id="bk" aria-label="뒤로">${svg('back','#111',18)}</button><b style="font-size:20px">${view.edit?'미션 수정':'새 미션 만들기'}</b></div>
+  <div class="lab">미션 이름</div><input id="mn" class="tin" placeholder="예: 영어 4년 1독, 한글 시편 30일" value="${esc(f.name||'')}">
+  <div class="lab">언어</div>${seg('lang',[['en','영어'],['ko','한글'],['both','영한 같이']])}
+  <div class="lab">읽을 범위</div>${seg('scope',[['all','전체'],['ot','구약'],['nt','신약'],['custom','직접 선택']])}${grid}
+  ${mix?`<div class="lab">순서</div>${seg('order',[['canon','성경 순서대로'],['mix','구약·신약 함께']])}`:''}
+  <div class="lab">기간</div><div class="mchips">${PERIODS.map(([d,t])=>`<button class="mchip ${f.days==d?'on':''}" data-days="${d}">${t}</button>`).join('')}</div>
+  <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><input id="dn" class="tin" type="number" min="1" max="3000" inputmode="numeric" value="${f.days}" style="width:110px;margin:0"><span class="sm">일 동안</span></div>
+  <div class="card" style="background:#E6EFEB"><b style="font-size:15px">미리보기</b><div style="font-size:14.5px;line-height:1.7;margin-top:6px;color:#2B3B36">${f.books.length?`${f.books.length}권 · ${chs.toLocaleString()}장을 <b>${p.length}일</b> 동안<br>하루 약 <b>${mins(f,avg)}분</b> (${LANGN[f.lang]})`:'읽을 책을 하나 이상 골라 주세요'}</div></div>
+  ${view.edit?`<div class="sm" style="font-size:12px;margin-top:10px">이미 읽은 절은 그대로 체크된 채로 남아요.</div>`:''}
+  <button class="done" id="svm" ${f.books.length?'':'disabled style="opacity:.4"'}>${view.edit?'저장':'미션 만들기'}</button>`;
+  $('#bk').onclick=()=>go('mission');
+  $('#mn').oninput=e=>f.name=e.target.value;
+  app.querySelectorAll('.seg button').forEach(x=>x.onclick=()=>{const k=x.dataset.k,v=x.dataset.v;f[k]=v;if(k=='scope'){f.books=v=='all'?ALLB.slice():v=='ot'?ALLB.slice(0,39):v=='nt'?ALLB.slice(39):[]}mSetup()});
+  app.querySelectorAll('[data-days]').forEach(x=>x.onclick=()=>{f.days=+x.dataset.days;mSetup()});
+  $('#dn').onchange=e=>{f.days=Math.max(1,Math.min(3000,+e.target.value||1));mSetup()};
+  app.querySelectorAll('.tile[data-bk]').forEach(x=>x.onclick=()=>{const b=+x.dataset.bk;f.books=f.books.includes(b)?f.books.filter(y=>y!=b):[...f.books,b];mSetup()});
+  app.querySelectorAll('[data-cat]').forEach(x=>x.onclick=()=>{const [a,b]=x.dataset.cat.split(',').map(Number);const r=ALLB.slice(a,b),all=r.every(y=>f.books.includes(y));f.books=all?f.books.filter(y=>y<a||y>=b):[...new Set([...f.books,...r])];mSetup()});
+  $('#svm').onclick=()=>{if(!f.books.length)return;const name=(f.name||'').trim()||`${LANGN[f.lang]} ${f.scope=='all'?'성경 전체':f.scope=='ot'?'구약':f.scope=='nt'?'신약':f.books.length+'권'} ${PERIODS.find(x=>x[0]==f.days)?.[1]||f.days+'일'}`;
+    const m={id:view.edit||('m'+Date.now()),name,lang:f.lang,books:[...f.books].sort((a,b)=>a-b),order:f.order||'canon',days:f.days};
+    if(view.edit){const i=S.ms.findIndex(x=>x.id==view.edit);S.ms[i]=m}else S.ms.push(m);S.am=m.id;save();toast(view.edit?'미션을 고쳤어요':'새 미션을 만들었어요');go('mission')};
+}
+
 let VB=null;function vb(){if(!VB){try{VB=JSON.parse(document.getElementById('vb').textContent)}catch(e){VB={m:{},g:{}}}}return VB}
 function verbsIn(t){const {m,g}=vb(),seen=new Set(),out=[];for(const w of (t||'').match(/[A-Za-z]+/g)||[]){const l=m[w.toLowerCase()];if(l&&!seen.has(l)&&g[l]){seen.add(l);out.push([w,l,g[l]])}}return out}
 let PR=null;function prx(){if(!PR)PR=D.phr.map(p=>new RegExp('\\b(?:'+p[3]+')\\b','gi'));return PR}
@@ -230,18 +307,21 @@ function findP(t){const R=prx(),hits=[];R.forEach((r,i)=>{r.lastIndex=0;let m;wh
   hits.sort((a,b)=>a[0]-b[0]||(b[1]-b[0])-(a[1]-a[0]));const out=[];let end=-1;for(const h of hits)if(h[0]>=end){out.push(h);end=h[1]}return out}
 const wrapW=t=>{if(!t)return '<span class="sm" style="font-family:Noto Sans KR;font-size:13px">(이 절은 WEB 영어 성경에 없어요)</span>';return esc(t)};
 async function mReader(){
-  const i=view.read,[si,words,segs]=P[i];let h='';
-  for(const [b,c1,v1,c2,v2] of segs){const B=await book(b);
-    for(let c=c1;c<=c2;c++){const L=B.c[c-1]||[];
-      h+=`<div class="chh">${BK[b][1]} ${c}</div>`;
-      if(B.h[c]&&(c>c1||v1==1))h+=`<div class="ph">${esc(B.h[c])}</div>`;
-      for(const [v,en,ko] of L){if((c==c1&&v<v1)||(c==c2&&v>v2))continue;h+=`<div class="v en" data-b="${b}" data-c="${c}" data-v="${v}"${hlStyle(b,c,v)}><sup>${v}</sup>${wrapW(en)}</div>`}}}
-  app.innerHTML=`<div class="top"><button class="back" id="bk" aria-label="뒤로">${svg('back','#111',18)}</button><div style="flex:1"><div class="sm" style="font-weight:700;font-size:12px">Day ${i+1} · 약 ${Math.max(4,Math.round(words/60))}분</div><b style="font-size:17px">${refStr(segs,'ko')}</b></div><button class="fsb" data-d="-1" aria-label="글자 작게" style="font-size:12px">가</button><button class="fsb" data-d="1" aria-label="글자 크게" style="font-size:17px">가</button></div>
-  <div class="sm" style="font-size:12px">절을 누르면 핵심 표현·동사의 뜻과 한글 성경을 볼 수 있어요.</div>${h}
+  const m=curM();if(!m){go('mission');return}const p=planOf(m),i=view.read,dd=p[i];if(!dd){go('mission');return}
+  let h='',lastB=-1,lastC=-1;
+  eachV(dd.segs,(b,c,v,r)=>{
+    if(b!=lastB||c!=lastC){h+=`<div class="chh">${m.lang=='ko'?BK[b][2]+' '+c+'장':BK[b][1]+' '+c}</div>`;const B=D.b[b];if(m.lang!='ko'&&B.h[c]&&v==1)h+=`<div class="ph">${esc(B.h[c])}</div>`;lastB=b;lastC=c}
+    const st=hlStyle(b,c,v);
+    if(m.lang=='ko')h+=`<div class="v" data-b="${b}" data-c="${c}" data-v="${v}" data-l="ko"${st}><sup>${v}</sup>${kfmt(r[2]||'')}</div>`;
+    else if(m.lang=='en')h+=`<div class="v en" data-b="${b}" data-c="${c}" data-v="${v}" data-l="en"${st}><sup>${v}</sup>${wrapW(r[1])}</div>`;
+    else h+=`<div class="v en" data-b="${b}" data-c="${c}" data-v="${v}" data-l="en"${st}><sup>${v}</sup>${wrapW(r[1])}<div class="kol">${kfmt(r[2]||'')}</div></div>`;
+  });
+  app.innerHTML=`<div class="top"><button class="back" id="bk" aria-label="뒤로">${svg('back','#111',18)}</button><div style="flex:1"><div class="sm" style="font-weight:700;font-size:12px">Day ${i+1} · 약 ${mins(m,dd.w)}분 · ${LANGN[m.lang]}</div><b style="font-size:17px">${refStr(dd.segs,'ko')}</b></div><button class="fsb" data-d="-1" aria-label="글자 작게" style="font-size:12px">가</button><button class="fsb" data-d="1" aria-label="글자 크게" style="font-size:17px">가</button></div>
+  <div class="sm" style="font-size:12px">${m.lang=='ko'?'절을 누르면 어려운 낱말과 영어 성경을 볼 수 있어요.':'절을 누르면 핵심 표현·동사의 뜻과 한글 성경을 볼 수 있어요.'}</div>${h}
   <button class="done" id="fin">오늘 미션 완료</button>`;
   $('#bk').onclick=()=>go('mission');
-  $('#fin').onclick=()=>{const first=!Object.values(S.done).includes(today());S.done[i]=today();save();toast(first?`${streak()}일 연속! 오늘도 해냈어요`:'한 번 더 완료!');go('mission')};
-  bindVerses('en');
+  $('#fin').onclick=()=>{const first=!dates().has(today());markSegs(dd.segs,true);S.mh.push({id:m.id,segs:dd.segs,date:today()});if(!S.log.includes(today()))S.log.push(today());save();toast(first?`${streak()}일 연속! 오늘도 해냈어요`:'한 번 더 완료!');go('mission')};
+  app.querySelectorAll('.v').forEach(el=>el.onclick=()=>sheetFor(+el.dataset.b,+el.dataset.c,+el.dataset.v,el.dataset.l));
 }
 function bindVerses(lang){
   app.querySelectorAll('.v').forEach(el=>el.onclick=()=>sheetFor(+el.dataset.b,+el.dataset.c,+el.dataset.v,lang));
@@ -251,12 +331,15 @@ async function sheetFor(b,c,v,lang){
   const ref=`${BK[b][2]} ${c}:${v}`,en=lang=='en';
   const seen=new Set(),hs=en?findP(row[1]).filter(h=>!seen.has(h[2])&&seen.add(h[2])):[];
   const kr=row[2]?esc(ko(row[2])):'이 절은 한글 본문과 절 번호가 달라요';
-  $('#sh').innerHTML=`<div class="grab"></div><b style="font-size:17px">${ref}</b>
-   ${en?(hs.length?`<div class="sm" style="margin:12px 0 6px;font-weight:700">이 절의 핵심 표현</div>`+hs.map(([x,y,i])=>{const p=D.phr[i];return `<div class="pc"><div class="lora" style="font-size:18px;font-weight:500">${esc(row[1].slice(x,y))} <span class="sm" style="font-family:'Noto Sans KR'">· ${esc(p[0])}</span></div><div style="font-size:15px;font-weight:700;margin-top:3px">${esc(p[1])}</div>${p[2]?`<div class="lora" style="font-size:14px;color:#62626A;margin-top:4px;font-style:italic">${esc(p[2])}</div>`:''}</div>`}).join(''):`<div class="sm" style="margin:12px 0 4px">이 절에는 따로 정리한 숙어 표현이 없어요</div>`)
+  const hsE=(()=>{const sn=new Set();return findP(row[1]||'').filter(h=>!sn.has(h[2])&&sn.add(h[2]))})();
+  const enP=(hs=>(hs.length?`<div class="sm" style="margin:12px 0 6px;font-weight:700">이 절의 핵심 표현</div>`+hs.map(([x,y,i])=>{const p=D.phr[i];return `<div class="pc"><div class="lora" style="font-size:18px;font-weight:500">${esc(row[1].slice(x,y))} <span class="sm" style="font-family:'Noto Sans KR'">· ${esc(p[0])}</span></div><div style="font-size:15px;font-weight:700;margin-top:3px">${esc(p[1])}</div>${p[2]?`<div class="lora" style="font-size:14px;color:#62626A;margin-top:4px;font-style:italic">${esc(p[2])}</div>`:''}</div>`}).join(''):`<div class="sm" style="margin:12px 0 4px">이 절에는 따로 정리한 숙어 표현이 없어요</div>`)
      +(()=>{const vs=verbsIn(row[1]);return vs.length?`<div class="sm" style="margin:16px 0 6px;font-weight:700">이 절의 동사</div><div class="vbl">`+vs.map(([w,l,gl])=>`<a class="vbi" href="https://en.dict.naver.com/#/search?query=${encodeURIComponent(l)}" target="_blank" rel="noopener"><span class="lora vw">${esc(w)}${w.toLowerCase()!==l?` <small>← ${esc(l)}</small>`:''}</span><span class="vg">${esc(gl)}</span></a>`).join('')+`</div>`:''})()
-     +hardHtml(hardE(row[1]),1)+`<button class="sbtn" id="kv" style="margin-top:14px">이 절 한글 성경으로 보기</button><div id="kt" style="display:none;margin-top:10px"><div style="background:#EDF4F1;border-radius:14px;padding:12px 14px;font-size:15.5px;line-height:1.65;color:#2B3B36">${kr}</div>${hardHtml(hardK(row[2]?ko(row[2]):''),0)}</div>`
-     :`<div style="font-size:16px;line-height:1.6;margin:10px 0 6px">${kr}</div>`+hardHtml(hardK(row[2]?ko(row[2]):''),0)}
+     +hardHtml(hardE(row[1]),1))(hsE);
+  $('#sh').innerHTML=`<div class="grab"></div><button class="shx" aria-label="닫기">✕</button><b style="font-size:17px">${ref}</b>
+   ${en?enP+`<button class="sbtn" id="kv" style="margin-top:14px">이 절 한글 성경으로 보기</button><div id="kt" style="display:none;margin-top:10px"><div style="background:#EDF4F1;border-radius:14px;padding:12px 14px;font-size:15.5px;line-height:1.65;color:#2B3B36">${kr}</div>${hardHtml(hardK(row[2]?ko(row[2]):''),0)}</div>`
+     :`<div style="font-size:16px;line-height:1.6;margin:10px 0 6px">${kr}</div>`+hardHtml(hardK(row[2]?ko(row[2]):''),0)+(row[1]?`<button class="sbtn" id="evb" style="margin-top:14px">이 절 영어로 보기</button><div id="et" style="display:none;margin-top:10px"><div class="lora" style="background:#EEF2F8;border-radius:14px;padding:12px 14px;font-size:16.5px;line-height:1.65">${esc(row[1])}</div>${enP}</div>`:'')}
    <div class="sm" style="margin:16px 0 6px;font-weight:700">형광펜 · 즐겨찾기</div><div class="hlrow">${Object.keys(HLC).map(k=>`<button class="hlb ${S.hl&&S.hl[hk(b,c,v)]==k?'on':''}" data-k="${k}" style="background:${HLC[k]}">${HLN[k]}</button>`).join('')}<button class="hlb" data-k="" style="background:#F2F2F5">지우기</button></div>`;
+  if($('#evb'))$('#evb').onclick=()=>{$('#et').style.display='block';$('#evb').style.display='none'};
   if($('#kv'))$('#kv').onclick=()=>{$('#kt').style.display='block';$('#kv').style.display='none'};
   $('#dim').classList.add('on');$('#sheet').classList.add('on');
   document.querySelectorAll('.hlb').forEach(x=>x.onclick=()=>{const k=x.dataset.k,key=hk(b,c,v);S.hl=S.hl||{};
@@ -266,6 +349,7 @@ async function sheetFor(b,c,v,lang){
 }
 function closeS(){$('#dim').classList.remove('on');$('#sheet').classList.remove('on')}
 $('#dim').onclick=closeS;
+$('#sh').addEventListener('click',e=>{if(e.target.classList.contains('shx'))closeS()});
 
 /* ---------- 성경책 (English / 한글) ---------- */
 function findBook(q){q=q.trim().toLowerCase().replace(/\s+/g,'');if(!q)return -1;
@@ -274,6 +358,11 @@ function findBook(q){q=q.trim().toLowerCase().replace(/\s+/g,'');if(!q)return -1
 function parseRef(s){const m=s.trim().match(/^(.+?)\s*(\d+)(?:\s*[:장]\s*(\d+))?\s*절?$/);
   if(m){const b=findBook(m[1]);if(b>=0)return{b,c:Math.min(+m[2],BK[b][4]),v:m[3]?+m[3]:0}}
   const b=findBook(s);return b>=0?{b}:null}
+function nextCh(b,c){return c<BK[b][4]?[b,c+1]:b<65?[b+1,1]:null}
+function prevCh(b,c){return c>1?[b,c-1]:b>0?[b-1,BK[b-1][4]]:null}
+let SW=null,TX=0,TY=0,TT=0;
+document.addEventListener('touchstart',e=>{if(!e.touches[0])return;TX=e.touches[0].clientX;TY=e.touches[0].clientY;TT=Date.now()},{passive:true});
+document.addEventListener('touchend',e=>{if(!SW||$('#sheet').classList.contains('on'))return;const t=e.changedTouches[0];if(!t)return;const dx=t.clientX-TX,dy=t.clientY-TY;if(Date.now()-TT>700||Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6)return;dx<0?SW.n():SW.p()},{passive:true});
 async function bible(lang){
   const en=lang=='en';view.side=view.side??0;
   if(view.c){ // reader
@@ -281,10 +370,14 @@ async function bible(lang){
     app.innerHTML=`<div class="top"><button class="back" id="bk" aria-label="뒤로">${svg('back','#111',18)}</button><b style="font-size:20px;flex:1">${nm} ${view.c}${en?'':'장'}</b><button class="fsb" data-d="-1" aria-label="글자 작게" style="font-size:12px">가</button><button class="fsb" data-d="1" aria-label="글자 크게" style="font-size:17px">가</button>${en?'':`<button id="ez" style="height:34px;padding:0 12px;border-radius:17px;background:${S.easy2===false?'#F2F2F5':'#2F5D50'};color:${S.easy2===false?'#111':'#fff'};font-weight:700;font-size:13px">쉬운 말 ${S.easy2===false?'끔':'켬'}</button>`}</div>
     ${B.h[view.c]?`<div class="ph">${esc(B.h[view.c])}</div>`:''}
     ${L.map(([v,e,k])=>`<div class="v ${en?'en':''} ${v==view.v?'hl':''}" id="v${v}" data-b="${view.b}" data-c="${view.c}" data-v="${v}"${hlStyle(view.b,view.c,v)}><sup>${v}</sup>${en?(e?esc(e):wrapW(e)):kfmt(k)}</div>`).join('')}
-    <div class="nav2"><button id="pv" ${view.c<=1?'disabled style="opacity:.4"':''}>‹ ${en?'Prev':'이전 장'}</button><button id="nx" ${view.c>=BK[view.b][4]?'disabled style="opacity:.4"':''}>${en?'Next':'다음 장'} ›</button></div>`;
+    <div class="nav2">${(()=>{const pv=prevCh(view.b,view.c),nx=nextCh(view.b,view.c),lb=(x,a)=>!x?'':x[0]!=view.b?(en?BK[x[0]][1]:BK[x[0]][2])+' '+x[1]+(en?'':'장'):(en?a:a=='Prev'?'이전 장':'다음 장');return `<button id="pv" ${pv?'':'disabled style="opacity:.4"'}>‹ ${pv?lb(pv,'Prev'):(en?'Prev':'이전 장')}</button><button id="nx" ${nx?'':'disabled style="opacity:.4"'}>${nx?lb(nx,'Next'):(en?'Next':'다음 장')} ›</button>`})()}</div>
+    <div class="sm" style="text-align:center;font-size:12px;margin:-8px 0 12px">옆으로 밀어도 장이 넘어가요</div>`;
+    if(view.dir){app.classList.remove('sl','sr');void app.offsetWidth;app.classList.add(view.dir=='n'?'sl':'sr')}
     $('#bk').onclick=()=>go(lang,{b:view.b,side:view.side});
-    $('#pv').onclick=()=>go(lang,{b:view.b,c:view.c-1,side:view.side});
-    $('#nx').onclick=()=>go(lang,{b:view.b,c:view.c+1,side:view.side});
+    const toCh=(x,d)=>{if(x)go(lang,{b:x[0],c:x[1],side:x[0]>=39?1:0,dir:d})};
+    $('#pv').onclick=()=>toCh(prevCh(view.b,view.c),'p');
+    $('#nx').onclick=()=>toCh(nextCh(view.b,view.c),'n');
+    SW={n:()=>toCh(nextCh(view.b,view.c),'n'),p:()=>toCh(prevCh(view.b,view.c),'p')};
     bindVerses(lang);
     if($('#ez'))$('#ez').onclick=()=>{S.easy2=S.easy2===false;save();toast(S.easy2?'쉬운 말로 바꾼 본문이에요':'개역한글 원문이에요');draw()};
     if(view.v){const e=$('#v'+view.v);if(e)setTimeout(()=>e.scrollIntoView({block:'center'}),50)}
@@ -379,7 +472,7 @@ function favs(){const fc=view.fc||'';const list=S.favs.filter(f=>!fc||(f.color||
 (async()=>{try{
   const s=atob(document.getElementById('dat').textContent.trim()),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
   D=JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
-  P=D.plan;BK=D.books;draw();
+  P=D.plan;BK=D.books;migrate();draw();
 }catch(e){app.innerHTML='<p class="sm">성경 데이터를 여는 데 실패했어요. iOS 16.4 이상에서 열어 주세요.</p>'}})();
 </script>
 </body>
